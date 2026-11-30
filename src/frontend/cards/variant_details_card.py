@@ -101,6 +101,7 @@ class Variant_details(ui.card):
                 for pop in variant_pop_group(self.variant_type)
             ]
         )
+        self.variant_frequencies.run_grid_method("sizeColumnsToFit")
         self.gnomad_button.on_click(
             lambda: ui.navigate.to(
                 f"https://gnomad.broadinstitute.org/variant/{selected_variant['chrom']}-{selected_variant['pos']}-{selected_variant['ref']}-{selected_variant['alt']}",

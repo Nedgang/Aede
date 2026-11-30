@@ -138,6 +138,7 @@ class Variant_results(ui.row):
         self.variant_consequences_card.variant_consequences.run_grid_method(
             "sizeColumnsToFit"
         )
+        self.variant_detail_card.variant_frequencies.run_grid_method("sizeColumnsToFit")
 
     def clear_display(self) -> None:
         """
