@@ -16,6 +16,16 @@ def complementary_freq_details(variant_type: str) -> list:
         raise ValueError(f"{variant_type} not parametered yet")
 
 
+def variant_pop_group(variant_type: str) -> list:
+    """
+    Return list of this variant type studied subpopulation for AC/AN/AF
+    """
+    if variant_type == "SNV-Indel":
+        return ["All", "XX", "XY", "grpmax"]
+    else:
+        raise ValueError(f"{variant_type} not parametered yet")
+
+
 def variant_details_label_column(variant_type: str) -> dict:
     """
     Return a dic containing label: column/field of informations of interest for this
