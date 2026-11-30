@@ -62,14 +62,15 @@ class Variant_details(ui.card):
                                     self.selected_variant_details,
                                     freq,
                                 )
-                    with ui.tab_panel("gnomad"), ui.grid(columns=2):
-                        for detail in self.gnomAD_label_column:
-                            ui.label(detail)
-                            ui.label().bind_text_from(
-                                self.selected_variant_details,
-                                self.gnomAD_label_column[detail],
-                                backward=lambda b: str(b),
-                            )
+                    with ui.tab_panel("gnomad"):
+                        with ui.grid(columns=2):
+                            for detail in self.gnomAD_label_column:
+                                ui.label(detail)
+                                ui.label().bind_text_from(
+                                    self.selected_variant_details,
+                                    self.gnomAD_label_column[detail],
+                                    backward=lambda b: str(b),
+                                )
                         self.gnomad_button = ui.button(text="Check on gnomAD")
 
         else:
