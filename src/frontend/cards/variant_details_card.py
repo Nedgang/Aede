@@ -55,9 +55,6 @@ class Variant_details(ui.card):
                         self.variant_frequencies = variant_frequencies(
                             variant_type
                         ).classes("w-full")
-                        # self.selected_variant_freq_table = details_freq_table(
-                        #     variant_type
-                        # ).classes("w-full")
                         with ui.grid(columns=2):
                             for freq in complementary_freq_details(variant_type):
                                 ui.label(freq)
@@ -73,6 +70,7 @@ class Variant_details(ui.card):
                                 self.gnomAD_label_column[detail],
                                 backward=lambda b: str(b),
                             )
+                        self.gnomad_button = ui.button(text="Check on gnomAD")
 
         else:
             raise TypeError(
@@ -103,6 +101,12 @@ class Variant_details(ui.card):
                 for pop in variant_pop_group(self.variant_type)
             ]
         )
+        self.gnomad_button.on_click(
+            lambda: ui.navigate.to(
+                f"https://gnomad.broadinstitute.org/variant/{selected_variant['chrom']}-{selected_variant['pos']}-{selected_variant['ref']}-{selected_variant['alt']}",
+                new_tab=True,
+            )
+        )
 
     def clear(self) -> None:
         """
@@ -117,3 +121,4 @@ class Variant_details(ui.card):
             }
         )
         self.variant_frequencies.options["rowData"].clear()
+        self.gnomad_button.on_click(lambda: None)
