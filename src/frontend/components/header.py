@@ -17,7 +17,4 @@ class Header(ui.header):
                 self.search_form_button = ui.button(
                     icon="wysiwyg",
                 ).tooltip("Request formulary")
-                ui.label(
-                    "Variants discovered on a GRCh38 build, annotated with VEP v116.2"
-                )
             ui.switch("Dark mode").bind_value(ui.dark_mode()).props("color=white")

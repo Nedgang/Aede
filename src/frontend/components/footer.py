@@ -11,4 +11,4 @@ class Footer(ui.footer):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         with self:
-            ui.label("Ceci est le bas de la page pour rajouter pleeeeeeins de trucs!")
+            ui.label("Variants discovered on a GRCh38 build, annotated with VEP v116.2")
