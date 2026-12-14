@@ -114,7 +114,7 @@ def search_page():
         for variant_type in all_variants_type
     }
     # Initialize header and search form
-    header = Header(elevated=True)
+    header = Header(variants_type=all_variants_type, elevated=True)
     search_form = Search_form(
         variants_type=all_variants_type,
         chromosomes_list=chromosomes,
