@@ -21,7 +21,6 @@ class Header(ui.header):
                     self.quick_variant_type = (
                         ui.select(
                             options=variants_type,
-                            value=variants_type[0],
                             multiple=True,
                             on_change=lambda event: (
                                 self.quick_search_button.enable()

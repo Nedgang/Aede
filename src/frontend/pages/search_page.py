@@ -3,6 +3,7 @@
 ##########
 import asyncio
 import os
+import re
 
 import polars as pl
 import requests
@@ -78,6 +79,58 @@ async def toggle_search_form(
         variant_result.size_aggrid_columns()
 
 
+def parse_quick_search(input: str, lf_feature_chrom_symbol: pl.LazyFrame) -> dict:
+    """
+    Parse and check quick search input.
+    Return a dict with parsing status, and request info.
+    """
+    if bool(re.match("^chr?[0-9XY]{1,2}:[0-9]+$", input)):
+        chr, pos = input.split(":")
+        return {
+            "correct_format": True,
+            "message": "",
+            "chrom": chr,
+            "start": pos,
+            "end": pos,
+        }
+    elif bool(re.match("^chr?[0-9XY]{1,2}:[0-9]+-[0-9]+$", input)):
+        chr, start, end = re.split("[:-]", input)
+        return {
+            "correct_format": True,
+            "message": "",
+            "chrom": chr,
+            "start": start,
+            "end": end,
+        }
+    elif input.isalnum():
+        if (
+            len(
+                lf_feature_chrom_symbol.select("csq_SYMBOL")
+                .filter(pl.col("csq_SYMBOL") == input)
+                .unique()
+                .collect()
+            )
+            > 0
+        ):
+            pass
+        else:
+            return {
+                "correct_format": False,
+                "message": f"The requested gene is not in the database: {input}",
+                "chrom": "",
+                "start": 0,
+                "end": 0,
+            }
+    else:
+        return {
+            "correct_format": False,
+            "message": f"Request not parsable: {input}",
+            "chrom": "",
+            "start": 0,
+            "end": 0,
+        }
+
+
 ###############
 # SEARCH PAGE #
 ###############
@@ -115,6 +168,7 @@ def search_page():
     }
     # Initialize header and search form
     header = Header(variants_type=all_variants_type, elevated=True)
+    header.quick_variant_type.bind_value(request, "variant_type")
     search_form = Search_form(
         variants_type=all_variants_type,
         chromosomes_list=chromosomes,
