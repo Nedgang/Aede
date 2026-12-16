@@ -19,7 +19,16 @@ class Header(ui.header):
                 ).tooltip("Toggle request formulary")
                 with ui.card().tight(), ui.row().classes("items-center"):
                     self.quick_variant_type = (
-                        ui.select(options=variants_type, value=variants_type[0])
+                        ui.select(
+                            options=variants_type,
+                            value=variants_type[0],
+                            multiple=True,
+                            on_change=lambda event: (
+                                self.quick_search_button.enable()
+                                if event.value
+                                else self.quick_search_button.disable()
+                            ),
+                        )
                         .props("dense")
                         .tooltip("Select variant_type for quick search")
                     )
