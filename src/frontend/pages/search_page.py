@@ -119,34 +119,29 @@ def launch_quick_search(
                 variant_type_results,
             )
         elif len(list_chrom_input) > 1:
-            return {
-                "correct_format": False,
-                "message": f"""The requested gene: {input}, is localised on multiple
-                chromosomes. You should use the request formulary to chose the chromosome
-                on which to the search.""",
-                "gene": None,
-                "chrom": "",
-                "start": 0,
-                "end": 0,
-            }
+            ui.notify(
+                f"""The requested gene: {input}, is localised on multiple
+                chromosomes.\n You should use the request formulary to choose the
+                chromosome on which to perform the search.""",
+                type="negative",
+                multi_line=True,
+                close_button=True,
+                position="center",
+            )
         else:
-            return {
-                "correct_format": False,
-                "message": f"The requested gene is not in the database: {input}",
-                "gene": None,
-                "chrom": "",
-                "start": 0,
-                "end": 0,
-            }
+            ui.notify(
+                f"The requested gene is not in the database: {input}",
+                type="negative",
+                close_button=True,
+                position="center",
+            )
     else:
-        return {
-            "correct_format": False,
-            "message": f"Request not parsable: {input}",
-            "gene": None,
-            "chrom": "",
-            "start": 0,
-            "end": 0,
-        }
+        ui.notify(
+            f"Request not parsable: {input}",
+            type="negative",
+            close_button=True,
+            position="center",
+        )
 
 
 async def toggle_search_form(
