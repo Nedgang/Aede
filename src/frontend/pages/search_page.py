@@ -66,6 +66,89 @@ def launch_variants_search(
         ui.notify(answer["detail"], type="negative", position="center")
 
 
+def launch_quick_search(
+    variants_type: list,
+    input: str,
+    lf_feature_chrom_symbol: pl.LazyFrame,
+    variant_type_results: dict(Variant_results),
+) -> None:
+    """
+    Parse quick search input and lauch variant search using usefull informations.
+    """
+    # In case of requested position
+    if bool(re.match("^chr?[0-9XY]{1,2}:[0-9]+$", input)):
+        chr, pos = input.split(":")
+        launch_variants_search(
+            {
+                "variant_type": variants_type,
+                "chr": chr,
+                "start": int(pos),
+                "stop": int(pos),
+            },
+            variant_type_results,
+        )
+    # In case of requested interval
+    elif bool(re.match("^chr?[0-9XY]{1,2}:[0-9]+-[0-9]+$", input)):
+        chr, start, stop = re.split("[:-]", input)
+        launch_variants_search(
+            {
+                "variant_type": variants_type,
+                "chr": chr,
+                "start": int(start),
+                "stop": int(stop),
+            },
+            variant_type_results,
+        )
+    # In case of requested gene
+    elif input.isalnum():
+        list_chrom_input = (
+            lf_feature_chrom_symbol.filter(pl.col("csq_SYMBOL") == input)
+            .select("chrom")
+            .unique()
+            .collect()
+            .to_series()
+            .to_list()
+        )
+        if len(list_chrom_input) == 1:
+            launch_variants_search(
+                {
+                    "variant_type": variants_type,
+                    "chr": list_chrom_input[0],
+                    "gene": input,
+                },
+                variant_type_results,
+            )
+        elif len(list_chrom_input) > 1:
+            return {
+                "correct_format": False,
+                "message": f"""The requested gene: {input}, is localised on multiple
+                chromosomes. You should use the request formulary to chose the chromosome
+                on which to the search.""",
+                "gene": None,
+                "chrom": "",
+                "start": 0,
+                "end": 0,
+            }
+        else:
+            return {
+                "correct_format": False,
+                "message": f"The requested gene is not in the database: {input}",
+                "gene": None,
+                "chrom": "",
+                "start": 0,
+                "end": 0,
+            }
+    else:
+        return {
+            "correct_format": False,
+            "message": f"Request not parsable: {input}",
+            "gene": None,
+            "chrom": "",
+            "start": 0,
+            "end": 0,
+        }
+
+
 async def toggle_search_form(
     search_form: Search_form, variant_type_results: dict(str, Variant_results)
 ) -> None:
@@ -77,58 +160,6 @@ async def toggle_search_form(
     await asyncio.sleep(0.15)
     for variant_result in variant_type_results.values():
         variant_result.size_aggrid_columns()
-
-
-def parse_quick_search(input: str, lf_feature_chrom_symbol: pl.LazyFrame) -> dict:
-    """
-    Parse and check quick search input.
-    Return a dict with parsing status, and request info.
-    """
-    if bool(re.match("^chr?[0-9XY]{1,2}:[0-9]+$", input)):
-        chr, pos = input.split(":")
-        return {
-            "correct_format": True,
-            "message": "",
-            "chrom": chr,
-            "start": pos,
-            "end": pos,
-        }
-    elif bool(re.match("^chr?[0-9XY]{1,2}:[0-9]+-[0-9]+$", input)):
-        chr, start, end = re.split("[:-]", input)
-        return {
-            "correct_format": True,
-            "message": "",
-            "chrom": chr,
-            "start": start,
-            "end": end,
-        }
-    elif input.isalnum():
-        if (
-            len(
-                lf_feature_chrom_symbol.select("csq_SYMBOL")
-                .filter(pl.col("csq_SYMBOL") == input)
-                .unique()
-                .collect()
-            )
-            > 0
-        ):
-            pass
-        else:
-            return {
-                "correct_format": False,
-                "message": f"The requested gene is not in the database: {input}",
-                "chrom": "",
-                "start": 0,
-                "end": 0,
-            }
-    else:
-        return {
-            "correct_format": False,
-            "message": f"Request not parsable: {input}",
-            "chrom": "",
-            "start": 0,
-            "end": 0,
-        }
 
 
 ###############
@@ -221,6 +252,19 @@ def search_page():
             launch_variants_search(request, variant_type_results),
         )
     )
+    # Link quick search button to an effect
+    header.quick_search_button.on_click(
+        lambda: (
+            [result.clear_display() for result in list(variant_type_results.values())],
+            launch_quick_search(
+                header.quick_variant_type.value,
+                header.quick_input.value,
+                link_feature_chrom,
+                variant_type_results,
+            ),
+        )
+    )
+
     # Link search form toggle to the button in the header
     header.search_form_button.on_click(
         lambda: toggle_search_form(search_form, variant_type_results)
