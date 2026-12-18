@@ -20,6 +20,7 @@ class Header(ui.header):
                 with ui.card().tight(), ui.row().classes("items-center"):
                     self.quick_variant_type = (
                         ui.select(
+                            label="Variant type",
                             options=variants_type,
                             multiple=True,
                             on_change=lambda event: (

@@ -76,8 +76,10 @@ def launch_quick_search(
     Parse quick search input and lauch variant search using usefull informations.
     """
     # In case of requested position
-    if bool(re.match("^chr?[0-9XY]{1,2}:[0-9]+$", input)):
+    if bool(re.match("^(chr)?[0-9XY]{1,2}:[0-9]+$", input)):
         chr, pos = input.split(":")
+        if chr.isnumeric():
+            chr = f"chr{chr}"
         launch_variants_search(
             {
                 "variant_type": variants_type,
@@ -88,8 +90,10 @@ def launch_quick_search(
             variant_type_results,
         )
     # In case of requested interval
-    elif bool(re.match("^chr?[0-9XY]{1,2}:[0-9]+-[0-9]+$", input)):
+    elif bool(re.match("^(chr)?[0-9XY]{1,2}:[0-9]+-[0-9]+$", input)):
         chr, start, stop = re.split("[:-]", input)
+        if chr.isnumeric():
+            chr = f"chr{chr}"
         launch_variants_search(
             {
                 "variant_type": variants_type,
