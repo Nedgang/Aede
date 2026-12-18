@@ -247,9 +247,9 @@ class Search_form(ui.left_drawer):
             # Search form reset/search buttons
             ui.separator()
             with ui.row().classes("w-full"):
-                self.clear = ui.button("Clear", color="red")
-                ui.space()
                 self.search = ui.button("Search")
+                ui.space()
+                self.clear = ui.button("Clear", color="red")
 
     def harmonize_chrom_options(self) -> None:
         """
