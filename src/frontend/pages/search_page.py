@@ -100,7 +100,7 @@ def launch_quick_search(
             variant_type_results,
         )
     # In case of requested gene
-    elif input.isalnum():
+    elif bool(re.match("^[0-9a-zA-Z_-]+$", input)):
         list_chrom_input = (
             lf_feature_chrom_symbol.filter(pl.col("csq_SYMBOL") == input)
             .select("chrom")
