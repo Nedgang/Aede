@@ -271,4 +271,4 @@ def search_page():
     header.search_form_button.on_click(
         lambda: toggle_search_form(search_form, variant_type_results)
     )
-    Footer(elevated=True, fixed=False)
+    Footer(elevated=True)
