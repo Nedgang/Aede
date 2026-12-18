@@ -35,7 +35,7 @@ class Header(ui.header):
                         ui.input(label="Quick search")
                         .classes("w-64")
                         .props("dense")
-                        .tooltip("Quick search in format: chr:pos, chr:start-end, gene")
+                        .tooltip("Quick search format: chr:pos, chr:start-end, gene")
                     )
                 self.quick_search_button = (
                     ui.button(icon="search")
