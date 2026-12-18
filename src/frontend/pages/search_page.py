@@ -195,6 +195,9 @@ def search_page():
     # Initialize header and search form
     header = Header(variants_type=all_variants_type, elevated=True)
     header.quick_variant_type.bind_value(request, "variant_type")
+    header.quick_input.set_autocomplete(
+        link_feature_chrom.select("csq_SYMBOL").unique().collect().to_series().to_list()
+    )
     search_form = Search_form(
         variants_type=all_variants_type,
         chromosomes_list=chromosomes,
