@@ -169,9 +169,20 @@ class Search_form(ui.left_drawer):
                 clearable=True,
             ).classes("w-full")
             # Chromosome choice
+            # It has a value here to be set to None at the page initialisation to trigger
+            # the validation rule and change on_change search deactivation.
             self.chrom = (
                 ui.select(
-                    label="Chromosome", options=self.chromosomes_list, clearable=True
+                    value=self.chromosomes_list[0],
+                    label="Chromosome",
+                    options=self.chromosomes_list,
+                    clearable=True,
+                    on_change=lambda event: (
+                        self.search.enable() if event.value else self.search.disable()
+                    ),
+                    validation=lambda value: (
+                        "Must select a chromosome" if value is None else None
+                    ),
                 )
                 .tooltip(
                     """Only one at a time, options affected by choice made on gene,
@@ -183,9 +194,9 @@ class Search_form(ui.left_drawer):
                 # Selection start
                 self.start = ui.number(
                     label="Start", min=0, precision=0, step=None
-                ).classes("w-3/7")
+                ).classes("w-5/11")
                 # Selection stop
-                self.stop = ui.number(label="End", min=0, precision=0).classes("w-3/7")
+                self.stop = ui.number(label="End", min=0, precision=0).classes("w-5/11")
                 # Start can't be higher than Stop, and both of them can't be None
                 self.start.on(
                     "change",
