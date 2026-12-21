@@ -7,7 +7,7 @@ import re
 
 import polars as pl
 import requests
-from nicegui import ui
+from nicegui import events, ui
 
 from src.frontend.components.footer import Footer
 from src.frontend.components.header import Header
@@ -170,6 +170,21 @@ async def toggle_search_form(
         variant_result.size_aggrid_columns()
 
 
+def handle_key(
+    event: events.KeyEventArguments,
+    search_button: ui.button,
+    request: dict,
+    variant_type_results: dict(Variant_results),
+) -> None:
+    """
+    Allow to link some behaviour to key press on this page.
+    """
+    if event.action.keydown and event.key.enter and search_button.enabled:
+        ([result.clear_display() for result in list(variant_type_results.values())],)
+        (ui.notify("Request sent to the API", close_button=True),)
+        (launch_variants_search(request, variant_type_results),)
+
+
 ###############
 # SEARCH PAGE #
 ###############
@@ -273,6 +288,16 @@ def search_page():
                 link_feature_chrom,
                 variant_type_results,
             ),
+        )
+    )
+
+    # Link keyboard to effect on page
+    ui.keyboard(
+        on_key=lambda e: handle_key(
+            e,
+            search_button=search_form.search,
+            request=request,
+            variant_type_results=variant_type_results,
         )
     )
 
