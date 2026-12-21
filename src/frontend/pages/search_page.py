@@ -74,80 +74,38 @@ def launch_variants_search(
         )
 
 
-def launch_quick_search(
-    variants_type: list,
-    input: str,
-    lf_feature_chrom_symbol: pl.LazyFrame,
-    variant_type_results: dict(Variant_results),
-) -> None:
+def parse_quick_search(input: str, search_form: Search_form) -> None:
     """
-    Parse quick search input and lauch variant search using usefull informations.
+    Parse quick search and set values of the search form on the result.
     """
     # In case of requested position
     if bool(re.match("^(chr)?[0-9XY]{1,2}:[0-9]+$", input)):
         chr, pos = input.split(":")
         if chr.isnumeric():
             chr = f"chr{chr}"
-        launch_variants_search(
-            {
-                "variant_type": variants_type,
-                "chr": chr,
-                "start": int(pos),
-                "stop": int(pos),
-            },
-            variant_type_results,
-        )
+        search_form.chrom.set_value(chr)
+        search_form.start.set_value(int(pos))
+        search_form.stop.set_value(int(pos))
     # In case of requested interval
     elif bool(re.match("^(chr)?[0-9XY]{1,2}:[0-9]+-[0-9]+$", input)):
         chr, start, stop = re.split("[:-]", input)
         if chr.isnumeric():
             chr = f"chr{chr}"
-        launch_variants_search(
-            {
-                "variant_type": variants_type,
-                "chr": chr,
-                "start": int(start),
-                "stop": int(stop),
-            },
-            variant_type_results,
-        )
-    # In case of requested gene
-    elif bool(re.match("^[0-9a-zA-Z_-]+$", input)):
-        list_chrom_input = (
-            lf_feature_chrom_symbol.filter(pl.col("csq_SYMBOL") == input)
-            .select("chrom")
-            .unique()
-            .collect()
-            .to_series()
-            .to_list()
-        )
-        if len(list_chrom_input) == 1:
-            launch_variants_search(
-                {
-                    "variant_type": variants_type,
-                    "chr": list_chrom_input[0],
-                    "gene": input,
-                },
-                variant_type_results,
-            )
-        elif len(list_chrom_input) > 1:
-            ui.notify(
-                f"""The requested gene: {input}, is localised on multiple
-                chromosomes.\n You should use the request formulary to choose the
-                chromosome on which to perform the search.""",
-                type="negative",
-                multi_line=True,
-                close_button=True,
-                position="center",
-            )
+        if start <= stop:
+            search_form.chrom.set_value(chr)
+            search_form.start.set_value(int(start))
+            search_form.stop.set_value(int(stop))
         else:
             ui.notify(
-                f"The requested gene is not in the database: {input}",
+                f"Start bigger than End: {start} > {stop}",
                 type="negative",
                 multi_line=True,
                 close_button=True,
                 position="center",
             )
+    # In case of requested gene
+    elif bool(re.match("^[0-9a-zA-Z_-]+$", input)):
+        search_form.gene.set_value(input)
     else:
         ui.notify(
             f"Request not parsable: {input}",
@@ -278,17 +236,11 @@ def search_page():
             launch_variants_search(request, variant_type_results),
         )
     )
-    # Link quick search button to an effect
-    header.quick_search_button.on_click(
-        lambda: (
-            [result.clear_display() for result in list(variant_type_results.values())],
-            launch_quick_search(
-                header.quick_variant_type.value,
-                header.quick_input.value,
-                link_feature_chrom,
-                variant_type_results,
-            ),
-        )
+    header.quick_input.on(
+        "change",
+        lambda change: (
+            parse_quick_search(change.args, search_form) if change.args != "" else None
+        ),
     )
 
     # Link keyboard to effect on page

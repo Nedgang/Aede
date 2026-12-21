@@ -38,9 +38,4 @@ class Header(ui.header):
                         .props("dense")
                         .tooltip("Quick search format: chr:pos, chr:start-end, gene")
                     )
-                self.quick_search_button = (
-                    ui.button(icon="search")
-                    .classes("h-8 w-9")
-                    .tooltip("Launch quick search")
-                )
             ui.switch("Dark mode").bind_value(ui.dark_mode()).props("color=white")
