@@ -60,10 +60,18 @@ def launch_variants_search(
                 answer[variant_type]["message"],
                 type="warning",
                 position="center",
+                multi_line=True,
+                close_button=True,
             )
-        ui.notify("Results received!")
+        ui.notify("Results received!", close_button=True)
     else:
-        ui.notify(answer["detail"], type="negative", position="center")
+        ui.notify(
+            answer["detail"],
+            type="negative",
+            position="center",
+            multi_line=True,
+            close_button=True,
+        )
 
 
 def launch_quick_search(
@@ -136,6 +144,7 @@ def launch_quick_search(
             ui.notify(
                 f"The requested gene is not in the database: {input}",
                 type="negative",
+                multi_line=True,
                 close_button=True,
                 position="center",
             )
@@ -250,7 +259,7 @@ def search_page():
     search_form.search.on_click(
         lambda: (
             [result.clear_display() for result in list(variant_type_results.values())],
-            ui.notify("Request sent to the API"),
+            ui.notify("Request sent to the API", close_button=True),
             launch_variants_search(request, variant_type_results),
         )
     )
