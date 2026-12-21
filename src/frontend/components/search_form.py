@@ -168,28 +168,33 @@ class Search_form(ui.left_drawer):
                 multiple=True,
                 clearable=True,
             ).classes("w-full")
+            # Chromosome choice
+            self.chrom = (
+                ui.select(
+                    label="Chromosome", options=self.chromosomes_list, clearable=True
+                )
+                .tooltip(
+                    """Only one at a time, options affected by choice made on gene,
+                    variant and feature."""
+                )
+                .classes("w-full")
+            )
             with ui.row():
-                # Chromosome choice
-                self.chrom = (
-                    ui.select(label="Chromosome", options=self.chromosomes_list)
-                    .tooltip(
-                        """Only one at a time, options affected by choice made on gene,
-                        variant and feature."""
-                    )
-                    .classes("w-2/7")
-                )
                 # Selection start
-                self.start = ui.number(label="Start", min=0, precision=0).classes(
-                    "w-2/7"
-                )
+                self.start = ui.number(
+                    label="Start", min=0, precision=0, step=None
+                ).classes("w-3/7")
                 # Selection stop
-                self.stop = ui.number(label="End", min=0, precision=0).classes("w-2/7")
+                self.stop = ui.number(label="End", min=0, precision=0).classes("w-3/7")
                 # Start can't be higher than Stop, and both of them can't be None
                 self.start.on(
                     "change",
                     lambda: (
-                        (self.start.set_value(0) if self.start.value is None else None),
                         self.stop.set_value(self.start.value)
+                        if self.stop.value is None and self.start.value is not None
+                        else self.stop.set_value(None)
+                        if self.start.value is None
+                        else self.stop.set_value(self.start.value)
                         if self.stop.value < self.start.value
                         else None,
                     ),
@@ -200,8 +205,11 @@ class Search_form(ui.left_drawer):
                 self.stop.on(
                     "change",
                     lambda: (
-                        (self.stop.set_value(0) if self.stop.value is None else None),
-                        self.start.set_value(self.stop.value)
+                        self.start.set_value(1)
+                        if self.start.value is None and self.stop.value is not None
+                        else self.start.set_value(None)
+                        if self.stop.value is None
+                        else self.start.set_value(self.stop.value)
                         if self.stop.value < self.start.value
                         else None,
                     ),
