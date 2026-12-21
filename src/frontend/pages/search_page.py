@@ -7,7 +7,7 @@ import re
 
 import polars as pl
 import requests
-from nicegui import events, ui
+from nicegui import ui
 
 from src.frontend.components.footer import Footer
 from src.frontend.components.header import Header
