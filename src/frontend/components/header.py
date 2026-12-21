@@ -23,11 +23,6 @@ class Header(ui.header):
                             label="Variant type",
                             options=variants_type,
                             multiple=True,
-                            on_change=lambda event: (
-                                self.quick_search_button.enable()
-                                if event.value
-                                else self.quick_search_button.disable()
-                            ),
                         )
                         .props("dense")
                         .tooltip("Select variant_type for quick search")
