@@ -110,17 +110,16 @@ def search_page():
             launch_variants_search(request, variant_type_results),
         ),
     )
-    # Link keyboard to effect on page
-    ui.keyboard(
-        on_key=lambda e: handle_key(
-            e,
-            quick_search=header.quick_input.value,
-            search_form=search_form,
+    # Launch quick search on enter key when in focus
+    header.quick_input.on(
+        "keydown.enter",
+        lambda: (
+            parse_quick_search(header.quick_input.value, search_form),
+            search_form.search.run_method("click")
+            if search_form.search.enabled
+            else None,
         ),
-        repeating=False,
-        ignore=[],
     )
-
     # Link search form toggle to the button in the header
     header.search_form_button.on_click(
         lambda: toggle_search_form(search_form, variant_type_results)
@@ -256,17 +255,3 @@ async def toggle_search_form(
     await asyncio.sleep(0.15)
     for variant_result in variant_type_results.values():
         variant_result.size_aggrid_columns()
-
-
-def handle_key(
-    event: events.KeyEventArguments,
-    quick_search: str,
-    search_form: Search_form,
-) -> None:
-    """
-    Allow to link some behaviour to key press on this page.
-    """
-    if event.action.keydown and event.key.enter:
-        parse_quick_search(quick_search, search_form)
-        if search_form.chrom.value is not None:
-            search_form.search.run_method("click")
