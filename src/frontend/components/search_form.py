@@ -69,10 +69,12 @@ class Search_form(ui.left_drawer):
                         self.harmonize_gene_options(),
                         self.harmonize_features_options(),
                         ui.notify(
-                            """Multiple chr possible for this selected gene, please select
-                            one""",
+                            """Multiple chr possible for this selected gene, please be 
+                            sure you selected the right one.""",
                             type="warning",
                             position="center",
+                            multi_line=True,
+                            close_button=True,
                         )
                         if len(self.chrom.options) > 1 and event.value is not None
                         else None,
@@ -116,9 +118,11 @@ class Search_form(ui.left_drawer):
                     else (
                         ui.notify(
                             f"""{self.variant_id.value} not in POPGEN database for the
-                            request available chromosomes.""",
+                            request available chromosomes in options.""",
                             type="warning",
                             position="center",
+                            multi_line=True,
+                            close_button=True,
                         ),
                         self.variant_id.set_value(""),
                     ),
