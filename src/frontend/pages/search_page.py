@@ -83,19 +83,24 @@ def parse_quick_search(input: str, search_form: Search_form) -> None:
         chr, pos = input.split(":")
         if chr.isnumeric():
             chr = f"chr{chr}"
-        search_form.chrom.set_value(chr)
-        search_form.start.set_value(int(pos))
-        search_form.stop.set_value(int(pos))
+        if chr not in search_form.chrom.options:
+            ui.notify(
+                f"Chromosome {chr} not present in the database",
+                type="negative",
+                multi_line=True,
+                close_button=True,
+                position="center",
+            )
+        else:
+            search_form.chrom.set_value(chr)
+            search_form.start.set_value(int(pos))
+            search_form.stop.set_value(int(pos))
     # In case of requested interval
     elif bool(re.match("^(chr)?[0-9XY]{1,2}:[0-9]+-[0-9]+$", input)):
         chr, start, stop = re.split("[:-]", input)
         if chr.isnumeric():
             chr = f"chr{chr}"
-        if start <= stop:
-            search_form.chrom.set_value(chr)
-            search_form.start.set_value(int(start))
-            search_form.stop.set_value(int(stop))
-        else:
+        if start > stop:
             ui.notify(
                 f"Start bigger than End: {start} > {stop}",
                 type="negative",
@@ -103,6 +108,18 @@ def parse_quick_search(input: str, search_form: Search_form) -> None:
                 close_button=True,
                 position="center",
             )
+        elif chr not in search_form.chrom.options:
+            ui.notify(
+                f"Chromosome {chr} not present in the database",
+                type="negative",
+                multi_line=True,
+                close_button=True,
+                position="center",
+            )
+        else:
+            search_form.chrom.set_value(chr)
+            search_form.start.set_value(int(start))
+            search_form.stop.set_value(int(stop))
     # In case of requested gene
     elif bool(re.match("^[0-9a-zA-Z_-]+$", input)):
         search_form.gene.set_value(input)
@@ -130,17 +147,16 @@ async def toggle_search_form(
 
 def handle_key(
     event: events.KeyEventArguments,
-    search_button: ui.button,
-    request: dict,
-    variant_type_results: dict(Variant_results),
+    quick_search: str,
+    search_form: Search_form,
 ) -> None:
     """
     Allow to link some behaviour to key press on this page.
     """
-    if event.action.keydown and event.key.enter and search_button.enabled:
-        ([result.clear_display() for result in list(variant_type_results.values())],)
-        (ui.notify("Request sent to the API", close_button=True),)
-        (launch_variants_search(request, variant_type_results),)
+    if event.action.keydown and event.key.enter:
+        parse_quick_search(quick_search, search_form)
+        if search_form.chrom.value is not None:
+            search_form.search.run_method("click")
 
 
 ###############
@@ -223,34 +239,30 @@ def search_page():
     # Link an effect to clear page buttons
     search_form.clear.on_click(
         lambda: (
+            header.quick_input.set_value(None),
             search_form.reset_options(),
             request.update(reset_request(all_variants_type, chromosomes)),
             [result.clear_display() for result in list(variant_type_results.values())],
         )
     )
     # Link an effect to search form buttons
-    search_form.search.on_click(
+    search_form.search.on(
+        "click",
         lambda: (
             [result.clear_display() for result in list(variant_type_results.values())],
             ui.notify("Request sent to the API", close_button=True),
             launch_variants_search(request, variant_type_results),
-        )
-    )
-    header.quick_input.on(
-        "change",
-        lambda change: (
-            parse_quick_search(change.args, search_form) if change.args != "" else None
         ),
     )
-
     # Link keyboard to effect on page
     ui.keyboard(
         on_key=lambda e: handle_key(
             e,
-            search_button=search_form.search,
-            request=request,
-            variant_type_results=variant_type_results,
-        )
+            quick_search=header.quick_input.value,
+            search_form=search_form,
+        ),
+        repeating=False,
+        ignore=[],
     )
 
     # Link search form toggle to the button in the header
