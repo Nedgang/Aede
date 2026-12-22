@@ -333,28 +333,21 @@ class Search_form(ui.left_drawer):
         Adapt features options depending on the available chromosomes
         """
         if self.gene.value is not None:
-            self.features.set_options(
-                self.lf_feature_chrom_symbol.filter(
-                    (pl.col("chrom").is_in(self.chrom.options))
-                    & (pl.col("csq_SYMBOL") == self.gene.value)
-                )
-                .select("csq_Feature")
-                .unique()
-                .collect()["csq_Feature"]
-                .sort()
-                .to_list()
+            filter_lf = self.lf_feature_chrom_symbol.filter(
+                (pl.col("chrom").is_in(self.chrom.options))
+                & (pl.col("csq_SYMBOL") == self.gene.value)
             )
         else:
-            self.features.set_options(
-                self.lf_feature_chrom_symbol.filter(
-                    pl.col("chrom").is_in(self.chrom.options)
-                )
-                .select("csq_Feature")
-                .unique()
-                .collect()["csq_Feature"]
-                .sort()
-                .to_list()
+            filter_lf = self.lf_feature_chrom_symbol.filter(
+                pl.col("chrom").is_in(self.chrom.options)
             )
+        self.features.set_options(
+            filter_lf.select("csq_Feature")
+            .unique()
+            .collect()["csq_Feature"]
+            .sort()
+            .to_list()
+        )
 
     def reset_options(self) -> None:
         """
