@@ -17,6 +17,7 @@ class Search_form(ui.left_drawer):
         consequence_list: list,
         lf_id_chrom: pl.LazyFrame,
         lf_feature_chrom_symbol: pl.LazyFrame,
+        chrom_size: dict,
         *args,
         **kwargs,
     ):
@@ -200,7 +201,9 @@ class Search_form(ui.left_drawer):
                     label="Start", min=0, precision=0, step=None
                 ).classes("w-5/11")
                 # Selection stop
-                self.stop = ui.number(label="End", min=0, precision=0).classes("w-5/11")
+                self.stop = ui.number(
+                    label="End", min=0, max=chrom_size["chr1"], precision=0
+                ).classes("w-5/11")
                 # Start can't be higher than Stop, and both of them can't be None
                 self.start.on(
                     "change",
@@ -226,6 +229,13 @@ class Search_form(ui.left_drawer):
                         if self.stop.value is None
                         else self.start.set_value(self.stop.value)
                         if self.stop.value < self.start.value
+                        else None,
+                        (
+                            self.stop.set_value(chrom_size[self.chrom.value])
+                            if self.stop.value > chrom_size[self.chrom.value]
+                            else None
+                        )
+                        if self.chrom.value is not None
                         else None,
                     ),
                 ).on(
