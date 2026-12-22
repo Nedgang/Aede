@@ -236,6 +236,8 @@ class Search_form(ui.left_drawer):
                             else None
                         )
                         if self.chrom.value is not None
+                        and self.start.value is not None
+                        and self.stop.value is not None
                         else None,
                     ),
                 ).on(
