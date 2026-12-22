@@ -58,10 +58,30 @@ class Variant_details(ui.card):
                         with ui.grid(columns=2):
                             for freq in complementary_freq_details(variant_type):
                                 ui.label(freq)
-                                ui.label().bind_text_from(
-                                    self.selected_variant_details,
-                                    freq,
-                                )
+                                if freq == "grpmax":
+                                    with (
+                                        ui.label().bind_text_from(
+                                            self.selected_variant_details,
+                                            freq,
+                                        ),
+                                        ui.tooltip(),
+                                    ):
+                                        ui.html("""ARA: Auverge-Rhône-Alpes<br>
+                                                BFC: Bourgogne-Franche-Comté<br>
+                                                BTG: Bretagne<br>
+                                                CVL: Centre-Val de Loire<br>
+                                                GEST: Grand Est<br>
+                                                HDF: Hauts-de-France<br>
+                                                IDF: Île-de-France<br>
+                                                NAQ: Nouvelle-Aquitaine<br>
+                                                NMD: Normandie<br>
+                                                OCC: Occitanie<br>
+                                                PACA: Provence-Alpes-Côte d'Azur""")
+                                else:
+                                    ui.label().bind_text_from(
+                                        self.selected_variant_details,
+                                        freq,
+                                    )
                     with ui.tab_panel("gnomad"):
                         with ui.grid(columns=2):
                             for detail in self.gnomAD_label_column:
