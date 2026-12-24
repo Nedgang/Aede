@@ -281,9 +281,13 @@ class Search_form(ui.left_drawer):
             )
             # Search form reset/search buttons
             ui.separator()
-            with ui.row().classes("w-full"):
+            with ui.row().classes("w-full justify-between"):
                 self.search = ui.button("Search")
-                ui.space()
+                self.graph = ui.button(icon="data_usage", color="green").tooltip(
+                    "Generate circplot of your research results"
+                )
+                # Disabled by default, will be enable after search.
+                self.graph.disable()
                 self.clear = ui.button("Clear", color="red")
 
     def harmonize_chrom_options(self) -> None:
@@ -369,6 +373,7 @@ class Search_form(ui.left_drawer):
         self.variant_id.set_value("")
         self.gene.set_value(None)
         self.features.set_value([])
+        self.graph.set_enabled(False)
         # Harmonize options
         self.harmonize_chrom_options()
         self.harmonize_gene_options()
