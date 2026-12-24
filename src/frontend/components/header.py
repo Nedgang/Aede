@@ -33,4 +33,6 @@ class Header(ui.header):
                         .props("dense")
                         .tooltip("Quick search format: chr:pos, chr:start-end, gene")
                     )
+                ui.link("Variant search", "/search").classes("text-h6")
+                ui.label("Methodology").classes("text-h6")
             ui.switch("Dark mode").bind_value(ui.dark_mode()).props("color=white")
