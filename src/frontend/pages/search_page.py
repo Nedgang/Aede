@@ -136,7 +136,7 @@ def search_page():
         lambda: (
             [result.clear_display() for result in list(variant_type_results.values())],
             ui.notify("Request sent to the API", close_button=True),
-            launch_variants_search(request, variant_type_results),
+            launch_variants_search(request, variant_type_results, search_form.graph),
         ),
     )
     # Launch quick search on enter key when in focus
@@ -181,7 +181,7 @@ def reset_request(all_variants_type: list(str), chromosomes: list(str)) -> dict:
 
 
 def launch_variants_search(
-    request: dict, variant_type_results: dict(Variant_results)
+    request: dict, variant_type_results: dict(Variant_results), graph_button: ui.button
 ) -> None:
     """
     Send an interogation to the API using the request dict completed by search_form
@@ -204,6 +204,7 @@ def launch_variants_search(
                 multi_line=True,
                 close_button=True,
             )
+        graph_button.set_enabled(True)
         ui.notify("Results received!", close_button=True)
     else:
         ui.notify(
