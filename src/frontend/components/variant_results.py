@@ -55,6 +55,14 @@ class Variant_results(ui.row):
         # To have cleaner initial aggrid
         self.size_aggrid_columns()
 
+    def get_variants_coordinates(self) -> pl.DataFrame:
+        """
+        Return a DataFrame with chrom and pos of variants present in the selector.
+        """
+        return pl.from_dicts(self.selector_card.selector.options["rowData"]).select(
+            ["chrom", "pos"]
+        )
+
     def set_request_results(self, search_results: list(dict)) -> None:
         """
         Take results from API call and set it in DataFrame format in self.request_results
