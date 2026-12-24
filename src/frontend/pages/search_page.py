@@ -8,6 +8,7 @@ import re
 import polars as pl
 import requests
 from nicegui import ui
+from pycirclize import Circos
 
 from src.frontend.components.footer import Footer
 from src.frontend.components.header import Header
@@ -149,6 +150,13 @@ def search_page():
             else None,
         ),
     )
+    # Link an effect to circplot button
+    search_form.graph.on(
+        "click",
+        lambda: generate_circplot(
+            variant_type_results=variant_type_results, chrom_size=chrom_size
+        ),
+    )
     # Link search form toggle to the button in the header
     header.search_form_button.on_click(
         lambda: toggle_search_form(search_form, variant_type_results)
@@ -178,6 +186,27 @@ def reset_request(all_variants_type: list(str), chromosomes: list(str)) -> dict:
         "in_gnomad": False,
         "pass_gnomad": False,
     }
+
+
+def generate_circplot(variant_type_results: dict, chrom_size: dict) -> None:
+    """
+    Generate a circplot of the request results
+    """
+    chr = set()
+    variant_type_coordinates = {}
+    for variant_type, result in variant_type_results.items():
+        coordinates = result.get_variants_coordinates()
+        chr.add(coordinates.get_column("chrom").unique().to_list()[0])
+        if len(coordinates) > 0:
+            variant_type_coordinates[variant_type] = coordinates
+    # print(variant_type_coordinates)
+    if len(chr) == 1:
+        chr = chr.pop()
+        print(chr)
+        circos = Circos({chr: chrom_size[chr]}, start=-85, end=265)
+
+    # chr = {chr for chr in variant_type_coordinates.values()}
+    # print(chr)
 
 
 def launch_variants_search(
